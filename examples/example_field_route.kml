@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Example field</name>
+<Placemark><name>Field</name><Polygon><outerBoundaryIs><LinearRing><coordinates>19.8187000,41.3275000,0 19.8194177,41.3275000,0 19.8194776,41.3278144,0 19.8189392,41.3279042,0 19.8187000,41.3277695,0 19.8187000,41.3275000,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+<Placemark><name>Route</name><LineString><coordinates>19.8187359,41.3275269,0 19.8193819,41.3275269,0 19.8193819,41.3276078,0 19.8187359,41.3276078,0 19.8187359,41.3276886,0 19.8189991,41.3276886,0</coordinates></LineString></Placemark>
+</Document></kml>

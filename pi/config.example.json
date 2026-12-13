@@ -1,0 +1,50 @@
+{
+  "crop": "tomato",
+  "wetted_area_m2": 0.01,
+  "max_dose_ml": 60,
+  "pump_ml_per_s": 1.6,
+  "auto_dose": true,
+  "reread_after_dose": true,
+  "soak_s": 20,
+  "settle_s": 4,
+  "probe_speed_pct": 70,
+  "idle_amps": 0.6,
+  "ph_cal": {
+    "raw1": null,
+    "true1": 4.01,
+    "raw2": null,
+    "true2": 6.86
+  },
+  "ports": {
+    "pico": null,
+    "rs485": null,
+    "gps": null
+  },
+  "ntrip": {
+    "host": "",
+    "port": 2101,
+    "mount": "",
+    "user": "",
+    "password": ""
+  },
+  "soil_address": 1,
+  "field_origin": null,
+  "active_farm": null,
+  "enc_counts_per_m": 1000.0,
+  "track_width_m": 0.36,
+  "compass_offset_deg": 0.0,
+  "cruise_pct": 40,
+  "turn_pct": 35,
+  "steer_gain": 0.9,
+  "require_rtk": true,
+  "arrive_m_rtk": 0.15,
+  "lookahead_m_rtk": 0.8,
+  "arrive_m": 1.5,
+  "arrive_m_indoor": 0.25,
+  "lookahead_m": 1.5,
+  "lookahead_m_indoor": 0.5,
+  "geofence_margin_m": 2.0,
+  "client_timeout_s": 5,
+  "mission_min_vbat": 10.6,
+  "blocked_skip_s": 10
+}

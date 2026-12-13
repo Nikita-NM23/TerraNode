@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerraNode Mission Control</title>
+<!--LEAFLET--><link rel="stylesheet" href="vendor/leaflet.css"><script src="vendor/leaflet.js"></script><!--/LEAFLET-->
+<!--STYLE--><link rel="stylesheet" href="style.css"><!--/STYLE-->
+</head>
+<body>
+<div id="simbanner" class="banner hidden">SIMULATION: simulated rover and sensors</div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 9v13M10.5 16l5.5 6 5.5-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+    <div><b>TerraNode</b><small>Mission Control</small></div>
+  </div>
+  <div class="farm-pick" title="Active farm">
+    <select id="farm-select" aria-label="Active farm"></select>
+    <span class="pill" id="mode-pill">OUTDOOR</span>
+  </div>
+  <div class="chips">
+    <span class="chip" id="c-link">Link</span>
+    <span class="chip" id="c-arm">Arm</span>
+    <span class="chip" id="c-pos">Position</span>
+    <span class="chip" id="c-bat">Battery</span>
+  </div>
+  <button class="icon-btn" id="theme" aria-label="Switch light/dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button class="estop" id="btn-stop">STOP</button>
+</header>
+
+<div class="shell">
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="hud" id="hud">
+      <div class="st"><i id="hud-dot"></i><span id="hud-state">Idle</span></div>
+      <div class="sub" id="hud-sub">No mission running</div>
+      <div class="prog"><b id="hud-prog"></b></div>
+    </div>
+    <div class="toolbar hidden" id="toolbar">
+      <button data-tool="boundary"><span class="sw" style="background:#0b7a3e"></span>Field boundary</button>
+      <button data-tool="nogo"><span class="sw" style="background:#c62828"></span>No-go zone</button>
+      <button data-tool="route"><span class="sw" style="background:#0b62c4"></span>Draw route</button>
+      <button data-tool="stop"><span class="sw" style="background:#fff;border:2px solid #0f1a12;border-radius:50%"></span>Add / remove stop</button>
+      <button data-tool="home"><span class="sw" style="background:none;border:2px dashed #0b62c4"></span>Start position</button>
+    </div>
+    <div class="edit-hint hidden" id="edit-hint"><span id="edit-hint-txt"></span><button id="edit-finish">Finish</button><button class="ghost" id="edit-cancel">Cancel</button></div>
+    <div class="legend">
+      <div class="seg" id="map-layer" role="group" aria-label="Colour sample points by">
+        <button data-l="moisture" class="on">Moisture</button><button data-l="ph">pH</button><button data-l="ec">EC</button><button data-l="index">Index</button>
+      </div>
+      <div class="scale"><span id="ramp-lo">Dry</span><span class="ramp" id="ramp"></span><span id="ramp-hi">Wet</span></div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <nav class="tabs" role="tablist">
+      <button data-tab="mission" class="on">Mission</button>
+      <button data-tab="farm">Farm</button>
+      <button data-tab="soil">Soil</button>
+      <button data-tab="data">Data</button>
+      <button data-tab="system">System</button>
+    </nav>
+
+    <!-- MISSION -->
+    <section class="tab" id="tab-mission">
+      <div class="sec">
+        <div class="mission-state">
+          <div><span class="muted">Autonomous mission</span><b id="m-state">Ready</b><span class="muted" id="m-reason"></span></div>
+          <span class="pill" id="m-farm-pill">—</span>
+        </div>
+        <div class="kv">
+          <div><span>Points</span><b id="m-points">0/0</b></div>
+          <div><span>Target</span><b id="m-target">—</b></div>
+          <div><span>Elapsed</span><b id="m-elapsed">0:00</b></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn big primary" id="m-start">▶ Start mission</button>
+          <button class="btn big" id="m-abort">Abort</button>
+        </div>
+        <div class="row" style="margin-top:10px;gap:16px">
+          <label class="tog"><input type="checkbox" id="m-sample" checked> Sample at each point</label>
+          <label class="tog"><input type="checkbox" id="autodose" checked> Auto-dose water</label>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Sampling cycle <small id="cycle-where">manual</small></h3>
+        <ol class="steps" id="steps">
+          <li data-s="LOWERING">Insert</li><li data-s="SETTLING">Settle</li><li data-s="READING">Analyse</li>
+          <li data-s="DOSING">Dose</li><li data-s="VERIFYING">Verify</li><li data-s="RAISING">Retract</li>
+        </ol>
+        <div class="step-txt" id="step-txt">Ready</div>
+        <button class="btn" id="btn-cycle" style="margin-top:8px;width:100%">Run one sampling cycle here</button>
+      </div>
+
+      <details class="sec" id="manual-sec">
+        <summary style="cursor:pointer;font-weight:700;font-size:13px">Manual control <span class="muted">(pauses any mission)</span></summary>
+        <div class="manual" style="margin-top:12px">
+          <canvas id="joy" width="168" height="168"></canvas>
+          <div class="probe-vis"><div class="rail"><div class="probe" id="probe"></div></div><div class="ground"></div></div>
+          <div class="btns">
+            <button class="btn" id="p-up">▲ Probe up</button>
+            <button class="btn" id="p-down">▼ Probe down</button>
+            <button class="btn" id="p-stop">■ Probe stop</button>
+            <button class="btn" id="pump-10">Dose 10 ml</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:8px 0 0">Hold the joystick to drive; release stops.</p>
+      </details>
+
+      <div class="sec">
+        <h3>Telemetry</h3>
+        <div class="tiles">
+          <div><span>Heading</span><b id="t-head">--</b></div>
+          <div><span>Tracks L / R</span><b id="t-trk">--</b></div>
+          <div><span>Obstacle ahead</span><b id="t-sonar">--</b></div>
+          <div><span>Actuator current</span><b id="t-amps">--</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FARM -->
+    <section class="tab hidden" id="tab-farm">
+      <div class="sec">
+        <h3>Farm <small id="farm-dirty"></small></h3>
+        <div class="grid2">
+          <label class="f">Name<input type="text" id="f-name" placeholder="e.g. North orchard"></label>
+          <label class="f">Site type
+            <select class="inp" id="f-mode"><option value="outdoor">Outdoor (GPS)</option><option value="indoor">Indoor (no GPS)</option></select>
+          </label>
+        </div>
+        <div class="stat-line" style="margin-top:10px">
+          <span>Area <b id="f-area">—</b></span><span>Points <b id="f-npts">0</b></span><span>Route <b id="f-len">—</b></span><span>Est. time <b id="f-eta">—</b></span>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" id="f-save">Save &amp; use this farm</button>
+          <button class="btn" id="f-new">New farm</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>1 · Field outline</h3>
+        <p class="muted" style="margin:0 0 10px">The field outline is the rover’s fence: it stops if it ever leaves it. Draw it with the map tools at the top right, or import a file.</p>
+        <label class="drop" id="drop">Import a map file: <b>GeoJSON</b> or <b>KML</b> (Google Earth, Google My Maps)<br><span>Outline, no-go zones, route line and stops are read from it. Tap to choose, or drop the file here.</span>
+          <input type="file" id="f-file" accept=".geojson,.json,.kml" hidden></label>
+        <div class="row hidden" id="indoor-rect" style="margin-top:10px">
+          <label class="f" style="flex:1">Width (m)<input type="number" id="r-w" value="8" min="1" step="0.5"></label>
+          <label class="f" style="flex:1">Length (m)<input type="number" id="r-l" value="5" min="1" step="0.5"></label>
+          <button class="btn" id="r-make" style="align-self:flex-end">Make rectangle</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>2 · Route line</h3>
+        <p class="muted" style="margin:0 0 10px">The rover follows this line exactly. Draw it with “Draw route” on the map, import it with the file, or generate rows:</p>
+        <div class="grid2">
+          <label class="f">Row spacing (m)<input type="number" id="z-space" value="6" min="0.3" step="0.1"></label>
+          <label class="f">Row direction (° from north)<input type="number" id="z-angle" value="0" min="0" max="179" step="5"></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="z-make">Fill field with zig-zag rows</button>
+          <button class="btn danger" id="route-clear">Clear route</button>
+        </div>
+        <p class="muted" id="route-warn" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="sec">
+        <h3>3 · Sample stops</h3>
+        <div class="row">
+          <label class="f" style="flex:1">One stop every (m)<input type="number" id="s-space" value="10" min="0.5" step="0.5"></label>
+          <button class="btn" id="s-make" style="align-self:flex-end">Place stops</button>
+          <button class="btn danger" id="s-clear" style="align-self:flex-end">Clear</button>
+        </div>
+        <p class="muted" style="margin:8px 0 0">Or use “Add / remove stop” and tap on the line. The rover samples at each stop, in order along the line.</p>
+        <div class="row" style="margin-top:10px"><button class="btn" id="f-export">Export GeoJSON</button></div>
+      </div>
+
+      <div class="sec" id="indoor-pose">
+        <h3>Rover position</h3>
+        <p class="muted" style="margin:0 0 10px">Indoors the rover can’t see GPS. Put it on the start mark, facing the arrow, then press:</p>
+        <button class="btn" id="pose-set" style="width:100%">Rover is on the start mark</button>
+      </div>
+
+      <div class="sec">
+        <h3>Saved farms</h3>
+        <div class="farm-list" id="farm-list"></div>
+      </div>
+    </section>
+
+    <!-- SOIL -->
+    <section class="tab hidden" id="tab-soil">
+      <div class="sec">
+        <h3>Root-zone analysis <small id="soil-age">no reading yet</small></h3>
+        <div class="soil-top">
+          <div class="ring-box">
+            <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fg" id="ring-fg"/></svg>
+            <div class="ring-txt"><b id="idx">--</b><span>Soil Index</span></div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span>Moisture</span><b id="m-moist">--</b><small id="m-moist-s"></small><div class="bar"><i id="b-moist"></i><em id="b-moist-band"></em></div></div>
+            <div class="metric"><span>pH</span><b id="m-ph">--</b><small id="m-ph-s"></small><div class="bar"><i id="b-ph"></i><em id="b-ph-band"></em></div></div>
+            <div class="metric"><span>EC µS/cm</span><b id="m-ec">--</b><small id="m-ec-s"></small><div class="bar"><i id="b-ec"></i></div></div>
+            <div class="metric"><span>Soil temp</span><b id="m-st">--</b><small>at probe depth</small><div class="bar"><i id="b-st"></i></div></div>
+          </div>
+        </div>
+        <div class="water">
+          <div><span>Target moisture</span><b id="w-target">--</b></div>
+          <div><span>Water deficit</span><b id="w-def">--</b></div>
+          <div><span>Recommended dose</span><b id="w-dose">--</b></div>
+          <div><span>Crop</span><select class="inp" id="crop" style="min-height:34px;padding:4px 6px;font-size:14px"></select></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Micro-climate <small>BME280</small></h3>
+        <div class="env">
+          <div><span>Air temp</span><b id="e-t">--</b></div>
+          <div><span>Humidity</span><b id="e-rh">--</b></div>
+          <div><span>Pressure</span><b id="e-p">--</b></div>
+          <div><span>VPD</span><b id="e-vpd">--</b></div>
+          <div><span>Dew point</span><b id="e-dp">--</b></div>
+          <div><span>Battery</span><b id="e-bat">--</b></div>
+        </div>
+      </div>
+      <details class="sec how"><summary>How these numbers are calculated</summary>
+        <p><b>Deficit</b> = (target − measured moisture) ÷ 100 × root depth. <b>Dose</b> = deficit (mm) × wetted area (m²) × 1000 ml, capped at the max dose. 1 mm over 1 m² is 1 litre.</p>
+        <p><b>Soil Index</b> averages four 0–100 scores (moisture, pH, EC, soil temperature) against the crop’s target bands. <b>VPD</b> and <b>dew point</b> use the FAO-56 and Magnus formulas.</p>
+        <p id="how-assume"></p>
+      </details>
+    </section>
+
+    <!-- DATA -->
+    <section class="tab hidden" id="tab-data">
+      <div class="sec">
+        <h3>Moisture, last 20 samples <small>green band = crop target</small></h3>
+        <canvas id="spark"></canvas>
+      </div>
+      <div class="sec">
+        <h3>Sample log <a class="btn" href="api/samples.csv" id="csv" style="min-height:34px;font-size:12px">Export CSV</a></h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>#</th><th>Point</th><th>Time</th><th class="r">Moist %</th><th class="r">pH</th><th class="r">EC</th><th class="r">°C</th><th class="r">Index</th><th class="r">Dose ml</th><th class="r">After %</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="tab hidden" id="tab-system">
+      <div class="sec"><h3>Devices</h3><ul class="sys" id="sys"></ul></div>
+      <div class="sec">
+        <h3>RTK corrections (NTRIP) <small id="ntrip-status">—</small></h3>
+        <p class="muted" style="margin:0 0 10px">For Albania’s ALBCORS service, enter the login details ASIG gives you. Leave the server empty if you use your own base station with a radio.</p>
+        <div class="grid2">
+          <label class="f">Server<input type="text" id="n-host" placeholder="caster address" autocomplete="off"></label>
+          <label class="f">Port<input type="number" id="n-port" value="2101"></label>
+          <label class="f">Mount point<input type="text" id="n-mount" autocomplete="off"></label>
+          <label class="f">User<input type="text" id="n-user" autocomplete="off"></label>
+        </div>
+        <label class="f" style="margin-top:8px">Password<input type="password" id="n-pass" placeholder="unchanged" autocomplete="new-password" style="width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 10px;font-size:16px"></label>
+        <button class="btn" id="n-save" style="margin-top:10px;width:100%">Save and connect</button>
+      </div>
+      <div class="sec"><h3>Event log</h3><div class="log" id="log"></div></div>
+      <div class="sec">
+        <h3>Next version <small>planned, not on this prototype</small></h3>
+        <ul class="road">
+          <li><b>Obstacle lidar</b> for unattended runs without an operator nearby</li>
+          <li><b>Nutrient dosing</b>: second pump channel for fertigation</li>
+          <li><b>Solar top-up</b> for standby power</li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+<div id="toast" role="status"></div>
+<!--SCRIPTS--><script src="planner.js"></script><script src="mock.js"></script><script src="app.js"></script><!--/SCRIPTS-->
+</body>
+</html>

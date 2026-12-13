@@ -1,0 +1,13 @@
+[Unit]
+Description=TerraNode rover control service
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/terranode
+ExecStart=/usr/bin/python3 /home/pi/terranode/server.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

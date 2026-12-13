@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+pi/data/
+pi/config.json
+.venv/
+.DS_Store
+node_modules/
