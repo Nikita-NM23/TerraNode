@@ -50,6 +50,15 @@ sudo nmcli connection modify Hotspot connection.autoconnect yes
 ```
 Phone: join **TerraNode**, open **http://10.42.0.1:8080**. For RTK over the internet the Pi also needs internet: plug in a USB 4G dongle or join a phone hotspot with a second Wi-Fi adapter.
 
+## Install on a phone
+
+Open the app on the phone (join the **TerraNode** Wi-Fi, go to http://10.42.0.1:8080), then:
+
+- **iPhone (Safari):** Share → *Add to Home Screen*. It opens full-screen like a normal app.
+- **Android (Chrome):** menu → *Add to Home screen*. Over plain `http://` Android adds a shortcut that opens in Chrome; full app mode needs HTTPS, which can be added later.
+
+Real photos of your rover on the Mission view: put `dosing.jpg`, `sampling.jpg` and `route.jpg` in `pi/static/photos/`.
+
 ## RTK GPS
 
 The RTK board (ArduSimple simpleRTK2B Budget, u-blox ZED-F9P) plugs into the Pi by USB and is found automatically. It needs correction data, from one of two sources:

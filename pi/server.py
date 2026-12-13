@@ -7,6 +7,7 @@ Open:                 http://<pi-address>:8080
 """
 import argparse
 import math
+import mimetypes
 import csv
 import io
 import json
@@ -21,6 +22,8 @@ import agronomy as ag
 import hw
 import nav
 
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("font/woff2", ".woff2")
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG_PATH = os.path.join(HERE, "config.json")
 DB_PATH = os.path.join(HERE, "data", "terranode.db")
