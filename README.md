@@ -1,5 +1,15 @@
 # TerraNode Rev F software
 
+## Live preview (no rover needed)
+
+**Open: https://nikita-nm23.github.io/TerraNode/** on a computer or a phone. It is the real dashboard running on simulated data, so you can start a mission, draw a farm, switch farms and look at the soil readings. Nothing is saved between visits.
+
+| Desktop | Phone |
+|---|---|
+| <img src="docs/screenshots/desktop-mission.png" width="520"> | <img src="docs/screenshots/phone-mission.png" width="200"> <img src="docs/screenshots/phone-soil.png" width="200"> |
+
+To refresh the preview after changing the app: `python3 tools/build_preview.py pi/static docs/index.html`, then commit `docs/index.html`.
+
 | Folder | Runs on | What it does |
 |---|---|---|
 | `pico/main.py` | Raspberry Pi Pico H (MicroPython) | Drives tracks, probe and pump; counts wheel encoders; enforces every safety rule itself (300 ms heartbeat, limit switches, stall stop, obstacle stop, timeouts, low battery). |
