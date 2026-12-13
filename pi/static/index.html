@@ -44,7 +44,8 @@
 
     <div class="work">
       <section class="panel" id="panel" aria-label="Controls">
-        <button class="sheet-handle" id="sheet-toggle" aria-label="Expand or collapse panel"><span></span></button>
+        <div class="sheet-top" id="sheet-top"><button class="sheet-handle" id="sheet-toggle" aria-label="Drag or tap to resize the panel"><span></span></button></div>
+        <div class="panel-scroll" id="panel-scroll">
 
         <!-- ============ MISSION ============ -->
         <div class="view" id="view-mission">
@@ -98,7 +99,7 @@
             </div>
           </div>
 
-          <div class="acts">
+          <div class="acts" aria-label="Mission activity">
             <div class="act" data-photo="dosing"><span class="badge" id="act-dose-b"><i></i>Waiting</span><div class="act-t">Water dosing<small id="act-dose-s">0 ml so far</small></div></div>
             <div class="act" data-photo="sampling"><span class="badge" id="act-sample-b"><i></i>Waiting</span><div class="act-t">Soil sampling<small id="act-sample-s">no stop yet</small></div></div>
             <div class="act" data-photo="route"><span class="badge" id="act-route-b"><i></i>Waiting</span><div class="act-t">Route<small id="act-route-s">not started</small></div></div>
@@ -272,13 +273,17 @@
             <ul class="road"><li><b>Nutrient dosing</b>: second pump channel for fertigation</li><li><b>Solar top-up</b> for standby power</li><li><b>Obstacle lidar</b> for runs without an operator nearby</li></ul>
           </div>
         </div>
+        </div>
       </section>
 
       <section class="mapbox" aria-label="Field map">
         <div id="map"></div>
-        <label class="glass layer-pick"><span class="sr">Colour stops by</span>
-          <select id="map-layer"><option value="moisture">Moisture</option><option value="ph">pH</option><option value="ec">Salinity</option><option value="index">Soil Index</option></select>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+        <div class="glass layer-pick" id="layer-pick" role="group" aria-label="Colour stops by">
+          <button class="lp-cur" id="lp-cur" aria-expanded="false"><span id="lp-cur-t">Moisture</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="lp-opts" id="lp-opts">
+            <button data-l="moisture">Moisture</button><button data-l="ph">pH</button><button data-l="ec">Salinity</button><button data-l="index">Soil Index</button>
+          </div>
+        </div>
         <button class="glass icon expand" id="map-max" aria-label="Enlarge map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <div class="toolbar glass hidden" id="toolbar" role="toolbar" aria-label="Map drawing tools">
           <button data-tool="boundary"><i class="sw" style="background:#2FAE6F"></i>Field outline</button>

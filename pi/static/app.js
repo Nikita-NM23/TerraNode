@@ -103,7 +103,12 @@
     if (!map) return;
     const pts = [...farm.boundary, ...farm.path];
     // on a phone the header and the bottom sheet cover part of the map: fit the field into what is left
-    const pad = phone() ? { paddingTopLeft: [20, 150], paddingBottomRight: [20, $("panel").offsetHeight + 110] } : { padding: [40, 40] };
+    let pad = { padding: [40, 40] };
+    if (phone()) {
+      const H = $("map").clientHeight, top = document.body.classList.contains("sim") ? 160 : 140, bottom = sheetSnaps().peek + 110;
+      const room = H - top - bottom;   // never squeeze the field into less than 160 px
+      pad = room >= 160 ? { paddingTopLeft: [24, top], paddingBottomRight: [24, bottom] } : { paddingTopLeft: [24, top], paddingBottomRight: [24, Math.max(40, H - top - 160)] };
+    }
     if (pts.length >= 2) map.fitBounds(L.latLngBounds(pts.map((q) => ll(q[0], q[1]))), pad);
     else if (mapMode === "indoor") map.setView([3, 4], 5);
   }
@@ -223,7 +228,7 @@
     document.querySelectorAll("#toolbar button").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
     $("edit-hint").classList.toggle("hidden", !tool);
     $("edit-finish").classList.toggle("hidden", !["boundary", "nogo", "route"].includes(tool));
-    if (tool) { $("edit-hint-txt").textContent = HINTS[tool]; if (window.innerWidth <= 860) $("panel").classList.add("collapsed"); }
+    if (tool) { $("edit-hint-txt").textContent = HINTS[tool]; if (phone()) setSheet("peek"); }
     map && map.getContainer().style.setProperty("cursor", tool ? "crosshair" : "");
     ptSig = ""; drawPoints(); drawEdit();
   }
@@ -318,7 +323,7 @@
       const r = await get("api/farms"); farms = r.farms || [];
       const sel = $("farm-select");
       sel.innerHTML = (r.active ? "" : '<option value="">No farm selected</option>') +
-        farms.map((f) => `<option value="${esc(f.id)}">${esc(f.name)} · ${f.mode === "indoor" ? "Indoor" : "Outdoor RTK"}</option>`).join("");
+        farms.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}${phone() ? "" : f.mode === "indoor" ? " · Indoor" : " · Outdoor RTK"}</option>`).join("");
       sel.value = r.active || "";
       $("farm-list").innerHTML = farms.map((f) => `<div class="farm-item ${f.id === r.active ? "on" : ""}">
         <b>${esc(f.name)}</b><span class="tag ${f.mode === "indoor" ? "in" : ""}">${f.mode === "indoor" ? "Indoor" : "Outdoor"}</span>
@@ -440,7 +445,7 @@
     // header
     document.body.classList.toggle("sim", !!s.sim);
     if (indoor()) status("c-pos", pose.valid ? "Odometry" : "Set start", pose.valid ? "ok" : "warn");
-    else status("c-pos", g.quality === 4 ? (phone() ? "RTK fixed" : `RTK fixed · ${g.sats} sats`) : g.quality === 5 ? "RTK float" : g.quality ? "GPS only" : "No GPS", g.quality === 4 ? "ok" : g.quality ? "warn" : "bad");
+    else status("c-pos", g.quality === 4 ? (phone() ? "RTK" : `RTK fixed · ${g.sats} sats`) : g.quality === 5 ? "RTK float" : g.quality ? "GPS only" : "No GPS", g.quality === 4 ? "ok" : g.quality ? "warn" : "bad");
     status("c-arm", !s.pico_online ? "Link down" : p.fault ? "Fault" : p.armed ? "Armed" : "Disarmed", !s.pico_online || p.fault ? "bad" : p.armed ? "ok" : "warn");
     const pct = p.vbat ? Math.max(0, Math.min(100, (p.vbat - 9.9) / (12.6 - 9.9) * 100)) : null;
     status("c-bat", pct === null ? "Battery" : `Battery ${pct.toFixed(0)} %`, pct === null ? "" : pct > 30 ? "ok" : pct > 12 ? "warn" : "bad");
@@ -678,11 +683,83 @@
     document.querySelectorAll(".view").forEach((el) => el.classList.toggle("hidden", el.id !== "view-" + v));
     $("toolbar").classList.toggle("hidden", v !== "farm");
     if (v !== "farm") setTool(null);
-    $("panel").classList.remove("collapsed");
-    $("panel").scrollTop = 0;
+    $("panel-scroll").scrollTop = 0;
+    if (phone() && sheet === "peek") setSheet("half");
     try { localStorage.setItem("tn-view", v); } catch (e) {}
     if (S) render(S);
   }
+  // ------------------------------------------------------------ layer pill (map colour)
+  const LAYER_NAMES = { moisture: "Moisture", ph: "pH", ec: "Salinity", index: "Soil Index" };
+  function initLayerPill() {
+    const box = $("layer-pick"), cur = $("lp-cur");
+    const mark = () => {
+      $("lp-cur-t").textContent = LAYER_NAMES[layer];
+      box.querySelectorAll(".lp-opts button").forEach((b) => b.classList.toggle("cur", b.dataset.l === layer));
+    };
+    const open = (o) => { box.classList.toggle("open", o); cur.setAttribute("aria-expanded", o); };
+    cur.onclick = () => open(!box.classList.contains("open"));
+    box.querySelectorAll(".lp-opts button").forEach((b) => (b.onclick = () => {
+      layer = b.dataset.l; mark(); open(false); ptSig = ""; drawPoints(); updateRamp();
+    }));
+    mark();
+  }
+
+  // ------------------------------------------------------------ bottom sheet (phone)
+  // Three resting heights: peek (mission buttons only), half, full. Drag the
+  // top bar, or anywhere on the sheet while it is not full; tap the bar to toggle.
+  let sheet = "peek";
+  function sheetSnaps() {
+    const vh = window.innerHeight, topBar = document.body.classList.contains("sim") ? 120 : 96;
+    return { peek: 188, half: Math.round(vh * 0.5), full: Math.max(300, vh - topBar - 96) };
+  }
+  function setSheet(name) {
+    if (!phone()) return;
+    sheet = name;
+    const p = $("panel");
+    p.style.setProperty("--sheet-h", sheetSnaps()[name] + "px");
+    p.classList.toggle("full", name === "full");
+    if (name !== "full") $("panel-scroll").scrollTop = 0;
+  }
+  function initSheet() {
+    const p = $("panel");
+    let startY = 0, startH = 0, lastY = 0, lastT = 0, vel = 0, dragging = false, armed = false, fromHandle = false;
+    const skip = (t) => t.closest("input, select, textarea, canvas, .acts, label.tog");
+    p.addEventListener("pointerdown", (e) => {
+      if (!phone()) return;
+      fromHandle = !!e.target.closest(".sheet-top");
+      if (!fromHandle && (sheet === "full" || skip(e.target))) return;
+      armed = true; dragging = false;
+      startY = lastY = e.clientY; lastT = e.timeStamp; startH = p.getBoundingClientRect().height; vel = 0;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!armed) return;
+      const dy = e.clientY - startY;
+      if (!dragging && Math.abs(dy) > 8) { dragging = true; p.classList.add("dragging"); try { p.setPointerCapture(e.pointerId); } catch (x) {} }
+      if (!dragging) return;
+      const sn = sheetSnaps();
+      const h = Math.max(sn.peek - 40, Math.min(sn.full + 20, startH - dy));
+      p.style.setProperty("--sheet-h", h + "px");
+      vel = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT); lastY = e.clientY; lastT = e.timeStamp;
+    });
+    const end = () => {
+      if (!armed) return;
+      armed = false;
+      if (!dragging) { if (fromHandle) setSheet(sheet === "peek" ? "half" : "peek"); return; }
+      dragging = false; p.classList.remove("dragging");
+      const h = p.getBoundingClientRect().height, sn = sheetSnaps();
+      let target = Object.entries(sn).sort((a, b) => Math.abs(a[1] - h) - Math.abs(b[1] - h))[0][0];
+      if (vel < -0.5) target = h < sn.half ? "half" : "full";       // quick flick up
+      if (vel > 0.5) target = h > sn.half ? "half" : "peek";        // quick flick down
+      setSheet(target);
+      const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      p.addEventListener("click", stop, { capture: true, once: true }); // a drag is not a tap
+      setTimeout(() => p.removeEventListener("click", stop, true), 300);
+    };
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    window.addEventListener("resize", () => setSheet(phone() ? sheet : "peek"));
+  }
+
   function initUI() {
     document.querySelectorAll(".rail button").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
     $("btn-stop").onclick = () => { post("api/stop"); toast("STOP sent. The red E-stop on the rover cuts motor power"); };
@@ -708,12 +785,12 @@
     $("autodose").onchange = (e) => post("api/config", { auto_dose: e.target.checked });
     $("m-sample").onchange = farmStats;
     $("sd-pick").onchange = (e) => { sdChoice = e.target.value; if (S) renderSoil(S); };
-    $("map-layer").onchange = (e) => { layer = e.target.value; ptSig = ""; drawPoints(); updateRamp(); };
+    initLayerPill();
     $("map-max").onclick = () => { document.querySelector(".work").classList.toggle("maxmap"); setTimeout(() => map && map.invalidateSize(), 50); };
     $("zoom-in").onclick = () => map && map.zoomIn();
     $("zoom-out").onclick = () => map && map.zoomOut();
     $("map-center").onclick = () => { follow = true; if (map && G.rover && G.rover.hasLayer(rover)) map.panTo(rover.getLatLng()); else fitFarm(); };
-    $("sheet-toggle").onclick = () => $("panel").classList.toggle("collapsed");
+    initSheet();
     $("n-save").onclick = async () => {
       await post("api/ntrip", { host: $("n-host").value, port: +$("n-port").value || 2101, mount: $("n-mount").value, user: $("n-user").value, password: $("n-pass").value });
       $("n-pass").value = ""; toast("RTK correction settings saved");
@@ -736,7 +813,7 @@
       $("csv").onclick = (ev) => { ev.preventDefault(); toast("CSV export works on the rover"); };
     }
     if (!map) buildMap("outdoor");
-    if (phone()) $("panel").classList.add("collapsed");
+    if (phone()) setSheet("peek");
     // refit the field whenever the map area changes size, until the user moves the map
     new ResizeObserver(() => { if (!map) return; map.invalidateSize(); if (!userMoved) fitFarm(); }).observe($("map"));
     const tick = async () => { try { render(await get("api/state")); } catch (e) { console.error("render", e); status("c-arm", "Server down", "bad"); } setTimeout(tick, 300); };
