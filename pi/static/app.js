@@ -231,9 +231,7 @@
     document.querySelectorAll("#toolbar button[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
     $("edit-hint").classList.toggle("hidden", !tool);
     $("edit-finish").classList.toggle("hidden", !["boundary", "nogo", "route"].includes(tool));
-    const tb = tool && document.querySelector(`#toolbar button[data-tool="${tool}"]`);
-    $("tb-cur-t").textContent = tb ? tb.textContent : "Edit map";
-    $("toolbar").classList.toggle("editing", !!tool); openToolbar(false);
+    $("toolbar").classList.toggle("editing", !!tool);
     if (tool) { $("edit-hint-txt").textContent = HINTS[tool]; if (phone()) setSheet("peek"); }
     map && map.getContainer().style.setProperty("cursor", tool ? "crosshair" : "");
     ptSig = ""; drawPoints(); drawEdit();
@@ -701,7 +699,7 @@
       $("lp-cur-t").textContent = LAYER_NAMES[layer];
       box.querySelectorAll(".lp-opts button").forEach((b) => b.classList.toggle("cur", b.dataset.l === layer));
     };
-    const open = (o) => { if (o) closeExpanders(box); box.classList.toggle("open", o); cur.setAttribute("aria-expanded", o); };
+    const open = (o) => { if (o) closeExpanders(box); box.classList.toggle("open", o); cur.setAttribute("aria-expanded", o); document.body.classList.toggle("lp-open", o); };
     box._close = () => open(false);
     cur.onclick = () => open(!box.classList.contains("open"));
     box.querySelectorAll(".lp-opts button").forEach((b) => (b.onclick = () => {
@@ -716,18 +714,12 @@
   // choices slide out underneath; tap it again to slide them back. The hidden
   // native <select> stays the source of truth, so .value / onchange keep working.
   function closeExpanders(except) {
-    document.querySelectorAll(".dd.open, .layer-pick.open, .toolbar.open").forEach((el) => {
+    document.querySelectorAll(".dd.open, .layer-pick.open").forEach((el) => {
       if (except && except.nodeType && el.contains(except)) return;
       if (el === except) return;
       el._close && el._close();
     });
   }
-  function openToolbar(o) {
-    const t = $("toolbar");
-    if (o) { closeExpanders(t); if (phone() && sheet !== "peek") setSheet("peek"); }   // keep the list clear of the sheet
-    t.classList.toggle("open", o); $("tb-cur").setAttribute("aria-expanded", o);
-  }
-  const CHECK = '<svg class="dd-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function enhanceSelect(sel) {
     if (sel._dd) return;
     const dd = document.createElement("div");
@@ -738,7 +730,7 @@
     const sync = () => {
       const o = sel.options[sel.selectedIndex];
       dd.querySelector(".dd-t").textContent = o ? o.textContent : "";
-      const html = [...sel.options].map((x) => `<button type="button" role="option" data-v="${esc(x.value)}" aria-selected="${x.selected}" class="${x.selected ? "cur" : ""}"><span>${esc(x.textContent)}${x.dataset.sub ? `<small>${esc(x.dataset.sub)}</small>` : ""}</span>${x.selected ? CHECK : ""}</button>`).join("");
+      const html = [...sel.options].map((x) => `<button type="button" role="option" data-v="${esc(x.value)}" aria-selected="${x.selected}" class="${x.selected ? "cur" : ""}"><span>${esc(x.textContent)}${x.dataset.sub ? `<small>${esc(x.dataset.sub)}</small>` : ""}</span></button>`).join("");
       if (inner.innerHTML !== html) inner.innerHTML = html;   // no churn while the list is open
       dd.classList.toggle("single", sel.options.length < 2);
     };
@@ -852,8 +844,6 @@
     $("sd-pick").onchange = (e) => { sdChoice = e.target.value; if (S) renderSoil(S); };
     initLayerPill();
     document.querySelectorAll("select").forEach(enhanceSelect);
-    $("tb-cur").onclick = () => openToolbar(!$("toolbar").classList.contains("open"));
-    $("toolbar")._close = () => openToolbar(false);
     document.addEventListener("pointerdown", (e) => closeExpanders(e.target), true);
     $("map-max").onclick = () => { document.querySelector(".work").classList.toggle("maxmap"); setTimeout(() => map && map.invalidateSize(), 50); };
     $("zoom-in").onclick = () => map && map.zoomIn();

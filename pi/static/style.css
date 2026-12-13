@@ -244,10 +244,10 @@ td{padding:8px 10px;border-bottom:1px solid #F0F2F4;white-space:nowrap;font-vari
 .lp-cur svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.5;transition:transform .25s}
 .layer-pick.open .lp-cur svg{transform:rotate(180deg)}
 .lp-opts{display:flex;max-width:0;overflow:hidden;opacity:0;transition:max-width .3s ease,opacity .2s}
-.layer-pick.open .lp-opts{max-width:340px;opacity:1}
+.layer-pick.open .lp-opts{max-width:420px;opacity:1;gap:2px;padding-left:4px}
 .lp-opts button{height:36px;padding:0 13px;border:0;border-radius:999px;background:transparent;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--ink)}
 .lp-opts button:hover{background:rgba(24,26,28,.07)}
-.lp-opts button.cur{display:none}
+.lp-opts button.cur{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
 .glass.icon{position:absolute;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;cursor:pointer;z-index:600}
 .glass.icon svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:2.2}
 .expand{right:16px;top:16px}
@@ -374,8 +374,7 @@ select.dd-native{display:none}
 .dd-in button:hover,.dd-in button:active{background:rgba(24,26,28,.06)}
 .dd-in button span{flex:1;min-width:0;display:flex;flex-direction:column}
 .dd-in button small{font-size:11.5px;font-weight:500;color:var(--mut)}
-.dd-in button.cur{display:none}
-.dd-ok{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:2.6}
+.dd-in button.cur{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
 .dd.open{box-shadow:0 8px 24px rgba(0,0,0,.10)}
 /* header variant: the list hangs below the button without moving the header */
 .dd.float{width:230px}
@@ -386,8 +385,7 @@ select.dd-native{display:none}
 .dd.float:not(.open) .dd-opts{border-color:transparent;box-shadow:none}
 .dd.float.open .dd-in{border-top:1px solid var(--line)}
 /* map tool picker: desktop shows the list, phone collapses it into a pill */
-.tb-cur{display:none!important}
-.tb-opts,.tb-in{display:flex;flex-direction:column;gap:3px}
+.tb-in{display:flex;flex-direction:column;gap:3px}
 @media (max-width:860px){
   .dd.float{width:auto;max-width:100%;border:0;background:transparent}
   .dd.float.open{background:#fff}
@@ -395,21 +393,18 @@ select.dd-native{display:none}
   .dd.float.open .dd-cur{padding-left:12px}
   .dd.float .dd-opts{left:0;right:auto;min-width:100%;width:max-content;max-width:calc(100vw - 40px);border:0;border-radius:0 0 16px 16px}
   .dd.float.open{border-radius:16px 16px 0 0}
-  .tb-cur{display:flex!important;align-items:center;gap:8px;height:38px!important;padding:0 12px 0 16px!important;border-radius:999px!important;background:var(--ink)!important;color:#fff!important;font-weight:700!important}
-  .tb-cur svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.5;transition:transform .3s}
-  .toolbar.open .tb-cur svg{transform:rotate(180deg)}
-  .toolbar{padding:4px;border-radius:22px;align-items:flex-end}
-  .tb-opts{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
-  .toolbar.open .tb-opts{grid-template-rows:1fr}
-  .tb-in{min-height:0;overflow:hidden}
-  .toolbar.open .tb-in{padding-top:4px}
-  .toolbar .tb-in button{width:100%}
+  .toolbar{padding:4px;border-radius:18px}
+  .toolbar .tb-in{gap:1px}
+  .toolbar button{height:34px;padding:0 12px;gap:8px;font-size:12px}
+  .layer-pick.open .lp-opts{max-width:calc(100vw - 150px);overflow-x:auto;scrollbar-width:none}
+  .layer-pick.open .lp-opts::-webkit-scrollbar{display:none}
   /* the edit hint sits just above the bottom sheet, clear of the top controls */
   .hint{top:auto;left:12px;right:12px;transform:none;max-width:none;bottom:calc(84px + 188px + 12px + env(safe-area-inset-bottom));flex-wrap:wrap;border-radius:20px;padding:12px 12px 12px 16px;row-gap:10px}
   .hint>span{flex:1 1 100%;line-height:1.35}
   .hint #edit-finish{margin-left:auto}
   /* full sheet covers the map, so its floating controls step aside */
   .layer-pick,.toolbar,.hint{transition:opacity .2s}
+  body.lp-open .toolbar{opacity:0;pointer-events:none}
   body.sheet-full .layer-pick,body.sheet-full .toolbar,body.sheet-full .hint{opacity:0;pointer-events:none}
   .panel.full .panel-scroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px);mask-image:linear-gradient(to bottom,transparent 0,#000 16px)}
   .leaflet-tooltip.callout{font-size:12px;padding:5px 10px;border-radius:10px}
