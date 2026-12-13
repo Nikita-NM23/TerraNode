@@ -194,13 +194,16 @@
       m.addTo(G.points);
     });
     if (dry.length) {
-      const c = dry.reduce((a, p) => [a[0] + p.x / dry.length, a[1] + p.y / dry.length], [0, 0]);
-      L.tooltip({ permanent: true, direction: "top", className: "callout" + (mapMode === "indoor" ? " light" : ""), offset: [0, -14] })
+      // sit above the field's top edge so the label never covers a stop
+      const b = farm.boundary.length ? farm.boundary : dry.map((p) => [p.x, p.y]);
+      const xs = b.map((q) => q[0]), ys = b.map((q) => q[1]);
+      const c = [(Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys)];
+      L.tooltip({ permanent: true, direction: "top", className: "callout" + (mapMode === "indoor" ? " light" : ""), offset: [0, -6] })
         .setLatLng(ll(c[0], c[1])).setContent(`${dry.length} stop${dry.length > 1 ? "s" : ""} need${dry.length > 1 ? "" : "s"} water`).addTo(G.callouts);
     }
     if (farm.home && !running) {
       L.marker(ll(farm.home[0], farm.home[1]), { interactive: false, icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="glowdot" style="background:#2FAE6F;--glow:rgba(47,174,111,.75)"></div>' }) }).addTo(G.callouts);
-      L.tooltip({ permanent: true, direction: "right", className: "callout" + (mapMode === "indoor" ? " light" : ""), offset: [14, 0] })
+      L.tooltip({ permanent: true, direction: "bottom", className: "callout" + (mapMode === "indoor" ? " light" : ""), offset: [0, 14] })
         .setLatLng(ll(farm.home[0], farm.home[1])).setContent("Start point").addTo(G.callouts);
     }
   }
@@ -225,9 +228,12 @@
   function setTool(t) {
     if (tool === t) t = null;
     tool = t; draft = []; homeA = null;
-    document.querySelectorAll("#toolbar button").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
+    document.querySelectorAll("#toolbar button[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
     $("edit-hint").classList.toggle("hidden", !tool);
     $("edit-finish").classList.toggle("hidden", !["boundary", "nogo", "route"].includes(tool));
+    const tb = tool && document.querySelector(`#toolbar button[data-tool="${tool}"]`);
+    $("tb-cur-t").textContent = tb ? tb.textContent : "Edit map";
+    $("toolbar").classList.toggle("editing", !!tool); openToolbar(false);
     if (tool) { $("edit-hint-txt").textContent = HINTS[tool]; if (phone()) setSheet("peek"); }
     map && map.getContainer().style.setProperty("cursor", tool ? "crosshair" : "");
     ptSig = ""; drawPoints(); drawEdit();
@@ -323,12 +329,11 @@
       const r = await get("api/farms"); farms = r.farms || [];
       const sel = $("farm-select");
       sel.innerHTML = (r.active ? "" : '<option value="">No farm selected</option>') +
-        farms.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}${phone() ? "" : f.mode === "indoor" ? " · Indoor" : " · Outdoor RTK"}</option>`).join("");
+        farms.map((f) => `<option value="${esc(f.id)}" data-sub="${f.mode === "indoor" ? "Indoor · grid" : "Outdoor · RTK"}">${esc(f.name)}</option>`).join("");
       sel.value = r.active || "";
       $("farm-list").innerHTML = farms.map((f) => `<div class="farm-item ${f.id === r.active ? "on" : ""}">
-        <b>${esc(f.name)}</b><span class="tag ${f.mode === "indoor" ? "in" : ""}">${f.mode === "indoor" ? "Indoor" : "Outdoor"}</span>
-        <span class="note">${esc(f.points)} stops</span>
-        ${f.id === r.active ? "" : `<button class="btn soft sm" data-act="${esc(f.id)}">Use</button><button class="btn soft sm" data-del="${esc(f.id)}">Delete</button>`}</div>`).join("") ||
+        <b>${esc(f.name)}</b><span class="fi-meta"><span class="tag ${f.mode === "indoor" ? "in" : ""}">${f.mode === "indoor" ? "Indoor" : "Outdoor"}</span><span class="note">${esc(f.points)} stops</span>${f.id === r.active ? '<span class="note">· in use</span>' : ""}</span>
+        <span class="fi-act">${f.id === r.active ? "" : `<button class="btn soft sm" data-act="${esc(f.id)}">Use</button><button class="btn soft sm" data-del="${esc(f.id)}">Delete</button>`}</span></div>`).join("") ||
         '<p class="note">No saved farms yet.</p>';
     } catch (e) { /* server not ready */ }
   }
@@ -423,7 +428,7 @@
       if (d) { await post("api/farm/delete", { id: d }); refreshFarms(); }
     };
     $("farm-select").onchange = (e) => e.target.value && activate(e.target.value);
-    document.querySelectorAll("#toolbar button").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+    document.querySelectorAll("#toolbar button[data-tool]").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
     $("edit-finish").onclick = finishShape;
     $("edit-cancel").onclick = () => setTool(null);
   }
@@ -696,12 +701,70 @@
       $("lp-cur-t").textContent = LAYER_NAMES[layer];
       box.querySelectorAll(".lp-opts button").forEach((b) => b.classList.toggle("cur", b.dataset.l === layer));
     };
-    const open = (o) => { box.classList.toggle("open", o); cur.setAttribute("aria-expanded", o); };
+    const open = (o) => { if (o) closeExpanders(box); box.classList.toggle("open", o); cur.setAttribute("aria-expanded", o); };
+    box._close = () => open(false);
     cur.onclick = () => open(!box.classList.contains("open"));
     box.querySelectorAll(".lp-opts button").forEach((b) => (b.onclick = () => {
       layer = b.dataset.l; mark(); open(false); ptSig = ""; drawPoints(); updateRamp();
     }));
     mark();
+  }
+
+
+  // ------------------------------------------------------------ slide-open pickers
+  // Every <select> becomes a button that IS the panel: tap it and the other
+  // choices slide out underneath; tap it again to slide them back. The hidden
+  // native <select> stays the source of truth, so .value / onchange keep working.
+  function closeExpanders(except) {
+    document.querySelectorAll(".dd.open, .layer-pick.open, .toolbar.open").forEach((el) => {
+      if (except && except.nodeType && el.contains(except)) return;
+      if (el === except) return;
+      el._close && el._close();
+    });
+  }
+  function openToolbar(o) {
+    const t = $("toolbar");
+    if (o) { closeExpanders(t); if (phone() && sheet !== "peek") setSheet("peek"); }   // keep the list clear of the sheet
+    t.classList.toggle("open", o); $("tb-cur").setAttribute("aria-expanded", o);
+  }
+  const CHECK = '<svg class="dd-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function enhanceSelect(sel) {
+    if (sel._dd) return;
+    const dd = document.createElement("div");
+    dd.className = "dd" + (sel.dataset.dd ? " " + sel.dataset.dd : "");
+    dd.innerHTML = '<button type="button" class="dd-cur" aria-haspopup="listbox" aria-expanded="false"><span class="dd-t"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-opts"><div class="dd-in" role="listbox"></div></div>';
+    sel.after(dd); sel.classList.add("dd-native"); sel._dd = dd;
+    const cur = dd.querySelector(".dd-cur"), inner = dd.querySelector(".dd-in");
+    const sync = () => {
+      const o = sel.options[sel.selectedIndex];
+      dd.querySelector(".dd-t").textContent = o ? o.textContent : "";
+      const html = [...sel.options].map((x) => `<button type="button" role="option" data-v="${esc(x.value)}" aria-selected="${x.selected}" class="${x.selected ? "cur" : ""}"><span>${esc(x.textContent)}${x.dataset.sub ? `<small>${esc(x.dataset.sub)}</small>` : ""}</span>${x.selected ? CHECK : ""}</button>`).join("");
+      if (inner.innerHTML !== html) inner.innerHTML = html;   // no churn while the list is open
+      dd.classList.toggle("single", sel.options.length < 2);
+    };
+    const open = (o) => {
+      if (o && sel.options.length < 2) o = false;
+      if (o) closeExpanders(dd);
+      dd.classList.toggle("open", o); cur.setAttribute("aria-expanded", o);
+      if (o && phone() && dd.closest("#panel")) {
+        if (sheet !== "full") setSheet("full");
+        setTimeout(() => dd.scrollIntoView({ block: "nearest", behavior: "smooth" }), 330);
+      }
+    };
+    dd._close = () => open(false);
+    cur.onclick = () => open(!dd.classList.contains("open"));
+    inner.onclick = (e) => {
+      const b = e.target.closest("button[data-v]"); if (!b) return;
+      open(false);
+      if (b.dataset.v === sel.value) return;
+      sel.value = b.dataset.v;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    // keep the button in step when code sets .value or rewrites the options
+    const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+    Object.defineProperty(sel, "value", { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); sync(); } });
+    new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true });
+    sync();
   }
 
   // ------------------------------------------------------------ bottom sheet (phone)
@@ -718,12 +781,14 @@
     const p = $("panel");
     p.style.setProperty("--sheet-h", sheetSnaps()[name] + "px");
     p.classList.toggle("full", name === "full");
+    document.body.classList.toggle("sheet-full", name === "full");
+    if (name !== "full") closeExpanders();
     if (name !== "full") $("panel-scroll").scrollTop = 0;
   }
   function initSheet() {
     const p = $("panel");
     let startY = 0, startH = 0, lastY = 0, lastT = 0, vel = 0, dragging = false, armed = false, fromHandle = false;
-    const skip = (t) => t.closest("input, select, textarea, canvas, .acts, label.tog");
+    const skip = (t) => t.closest("input, select, textarea, canvas, .acts, label.tog, .dd");
     p.addEventListener("pointerdown", (e) => {
       if (!phone()) return;
       fromHandle = !!e.target.closest(".sheet-top");
@@ -786,6 +851,10 @@
     $("m-sample").onchange = farmStats;
     $("sd-pick").onchange = (e) => { sdChoice = e.target.value; if (S) renderSoil(S); };
     initLayerPill();
+    document.querySelectorAll("select").forEach(enhanceSelect);
+    $("tb-cur").onclick = () => openToolbar(!$("toolbar").classList.contains("open"));
+    $("toolbar")._close = () => openToolbar(false);
+    document.addEventListener("pointerdown", (e) => closeExpanders(e.target), true);
     $("map-max").onclick = () => { document.querySelector(".work").classList.toggle("maxmap"); setTimeout(() => map && map.invalidateSize(), 50); };
     $("zoom-in").onclick = () => map && map.zoomIn();
     $("zoom-out").onclick = () => map && map.zoomOut();
