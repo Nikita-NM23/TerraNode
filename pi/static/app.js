@@ -219,20 +219,26 @@
 
   // ------------------------------------------------------------ editing
   const HINTS = {
-    boundary: "Tap each corner of the field, then Finish",
-    nogo: "Tap the corners of the no-go zone, then Finish. Tap inside a zone to delete it",
-    route: "Tap along the path the rover should drive, in order",
+    boundary: "Tap each corner of the field. Tap Field outline again to finish",
+    nogo: "Tap the corners of the zone, then tap No-go zone again. Tap inside a zone to delete it",
+    route: "Tap along the path in order. Tap Route line again to finish",
     stop: "Tap the route line to add a stop; tap a stop to remove it",
     home: "Tap where the rover starts",
   };
   function setTool(t) {
-    if (tool === t) t = null;
+    // tapping the active mode again finishes the shape you were drawing
+    if (t && tool === t) {
+      if (["boundary", "nogo", "route"].includes(t) && draft.length) {
+        const need = t === "route" ? 2 : 3;
+        if (draft.length >= need) return finishShape();
+        toast(`Not enough points, nothing saved`);
+      }
+      t = null;
+    }
     tool = t; draft = []; homeA = null;
     document.querySelectorAll("#toolbar button[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
-    $("edit-hint").classList.toggle("hidden", !tool);
-    $("edit-finish").classList.toggle("hidden", !["boundary", "nogo", "route"].includes(tool));
     $("toolbar").classList.toggle("editing", !!tool);
-    if (tool) { $("edit-hint-txt").textContent = HINTS[tool]; if (phone()) setSheet("peek"); }
+    if (tool) { toast(HINTS[tool]); if (phone()) setSheet("peek"); }
     map && map.getContainer().style.setProperty("cursor", tool ? "crosshair" : "");
     ptSig = ""; drawPoints(); drawEdit();
   }
@@ -267,7 +273,7 @@
       }
       farm.points = P.renumber(farm.points); markDirty();
     } else if (tool === "home") {
-      if (!homeA) { homeA = q; $("edit-hint-txt").textContent = "Now tap the direction the rover faces"; farm.home = [q[0], q[1], farm.home ? farm.home[2] : 0]; markDirty(); }
+      if (!homeA) { homeA = q; toast("Now tap the direction the rover faces"); farm.home = [q[0], q[1], farm.home ? farm.home[2] : 0]; markDirty(); }
       else {
         const h = (Math.atan2(q[0] - homeA[0], q[1] - homeA[1]) * 180 / Math.PI + 360) % 360;
         farm.home = [homeA[0], homeA[1], Math.round(h)]; markDirty(); setTool(null); toast("Start point set");
@@ -427,8 +433,6 @@
     };
     $("farm-select").onchange = (e) => e.target.value && activate(e.target.value);
     document.querySelectorAll("#toolbar button[data-tool]").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
-    $("edit-finish").onclick = finishShape;
-    $("edit-cancel").onclick = () => setTool(null);
   }
 
   // ------------------------------------------------------------ render
@@ -772,6 +776,7 @@
     sheet = name;
     const p = $("panel");
     p.style.setProperty("--sheet-h", sheetSnaps()[name] + "px");
+    document.documentElement.style.setProperty("--sheet-rest", sheetSnaps()[name] + "px");
     p.classList.toggle("full", name === "full");
     document.body.classList.toggle("sheet-full", name === "full");
     if (name !== "full") closeExpanders();

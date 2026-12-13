@@ -351,7 +351,7 @@ td{padding:8px 10px;border-bottom:1px solid #F0F2F4;white-space:nowrap;font-vari
   .expand,.mini,.mapctl,.legend{display:none}
   .toolbar{top:calc(80px + env(safe-area-inset-top));right:12px}
   .toolbar button{height:36px;font-size:12px}
-  #toast{bottom:auto;top:calc(80px + env(safe-area-inset-top))}
+  #toast{top:auto;bottom:calc(96px + var(--sheet-rest,188px) + env(safe-area-inset-bottom));left:16px;right:16px;transform:none;max-width:none;border-radius:18px;text-align:center;transition:bottom .3s,opacity .2s}
   .banner{top:0;font-size:11px;padding:3px}
   body.sim .top{top:calc(26px + env(safe-area-inset-top))}
   body.sim .layer-pick,body.sim .toolbar{top:calc(96px + env(safe-area-inset-top))}
