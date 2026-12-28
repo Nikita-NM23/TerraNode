@@ -1,5 +1,7 @@
 # TerraNode Rev F: hardware handoff for CAD and electronics
 
+> **Update, 14 Dec 2026:** the bought metal tank chassis has been replaced by the fully 3D-printed body and tracks in [`cad/`](../cad). Where this file describes the bought chassis (D1, the ~46 × 40 cm footprint, the aluminium deck and the chassis checks), follow the CAD model instead. The electronics, pin map and power sections still apply. The parts to buy for the printed body are in [`print-plates/buy_list.csv`](../print-plates/buy_list.csv).
+
 Everything needed to draw the mechanical CAD and the electrical schematic for TerraNode Rev F. It matches the firmware (`pico/main.py`) and the Pi software in this repo, so if you change a pin, a sensor or a dimension here, the code has to change too.
 
 Status: design only. Nothing in Rev F has been built or bench-tested yet; prices are planning estimates; items marked **CHECK** must be confirmed against the real part or datasheet before you finalise the drawing.

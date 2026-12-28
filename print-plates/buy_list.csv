@@ -1,0 +1,83 @@
+category,item,qty,spec / what to buy,notes
+Drive,DC gearmotor 12 V with encoder,2,37 mm gearbox motor ~100:1 (6 mm D-shaft),Buy first; check bracket screw pattern before printing P07/P09/P11
+Drive,Shaft coupler 6 mm to 8 mm,2,Aluminium rigid or jaw coupler 6-8 mm,
+Drive,Sprocket hub for 8 mm shaft,4,Aluminium 8 mm flange coupling/hub with M3 grub screws (bolts to printed Pocket_sprocket_20),Printable in theory but a printed hub will slip on the shaft
+Drive,Steel shaft D8,4,8 mm ground/silver steel: 2 x 99 mm (drive) + 2 x 93 mm (idler),Buy 1 x 500 mm and cut
+Drive,608 bearing (8x22x7),8,608-2RS sealed,
+Drive,D8 shaft collar,8,8 mm set-screw collar,
+Drive,M8 bolt (roller axle),10,M8 x 85-90 mm hex bolt + 10 x M8 nyloc nut,Road roller axles
+Tracks,Track pins,144,3 mm steel rod 61 mm long (stainless or silver steel),~9 m total: e.g. 9 x 1 m rods cut to 61 mm; or 3x60 mm dowel pins if length allows
+Tracks,Pin retainers,144,3 mm push-on star-lock washers (or e-clips if the pins are grooved),
+Probe,Linear actuator,1,12 V 100 mm stroke with clevis ends (body ~153 x 24 mm),
+Probe,Clevis pins,2,D6 x 26 mm clevis pin + R-clip/retainer,
+Probe,Tower guide rods,2,D8 x 327 mm steel rod,
+Probe,Carrier rods,2,D8 x 153 mm steel rod,Cut from the same 8 mm stock as above
+Probe,Linear bushings 8x12,4,8 mm ID x 12 mm OD x 8-12 mm (bronze or igus),2 in carriage + 2 in lower guide
+Probe,Water lance,1,Stainless tube D6 x 170 mm,
+Probe,Limit switches,2,Micro switch ~23 x 8 mm (with M2 mounting),
+Sensors,SEN0604 soil sensor,1,DFRobot SEN0604 (RS485),Confirm prong length (model assumes 70 mm)
+Sensors,USB-RS485 adapter,1,,
+Sensors,BNO085 IMU,1,,
+Sensors,BME280 + radiation shield,1,,Small shield printable later if you want
+Sensors,Ultrasonic modules,2,Waterproof type (e.g. JSN-SR04T style),
+Sensors,Digital soil comparator module,1,As in Rev F,
+GNSS,RTK receiver,1,u-blox ZED-F9P board,
+GNSS,Antenna,1,u-blox ANN-MB (L1/L2),
+GNSS,Antenna ground plate,1,Aluminium disc D150 x 2 mm,
+Electronics,Raspberry Pi 5 + active cooler,1,,
+Electronics,Raspberry Pi Pico H + carrier board,1,,
+Electronics,Motor driver (tracks),1,Dual channel (Cytron MDD10A),
+Electronics,Motor driver (actuator),1,Cytron MD10C,
+Electronics,Pump MOSFET module,1,,
+Electronics,Relay coil MOSFET module,1,,
+Electronics,Motion relay,1,,
+Electronics,5 V buck for Pi,1,5 V 5 A,
+Electronics,INA219 current sensor,1,,
+Electronics,Fuse block + power terminals,1 each,,
+Electronics,Wiring / connectors / grommets,1 lot,,Floor and power deck need drilled grommet holes
+Power,Battery pack with BMS,1,~150 x 68 x 49 mm pack,
+Power,Main isolator switch,1,,
+Power,E-stop (latching mushroom),1,~30 mm,
+Power,ARM button + START button,1 each,16 mm momentary NO (START) and ARM button,
+Power,Solar panels + charge regulator,1 set,168 x 161 mm and 168 x 100 mm panels + regulator,Optional per Rev F
+Water,1 L reservoir with fill neck and cap,1,Food-grade PP/HDPE bottle ~132 x 112 x 80 mm,A printed tank would not stay watertight
+Water,Peristaltic pump 12 V,1,,
+Water,Silicone tube + barb,1 lot,,
+Small,M2.5 standoffs 6 mm,12,Brass,For BNO085 / relay MOSFET / INA219
+Small,M2.5 spacers 9 mm,8,Brass or nylon,Pi and Pico carriers
+Small,Thermal pad,1,35 x 26 x 1 mm,Under the regulator
+Small,Foam pads,2,40 x 2 mm adhesive foam strip,Sensor retaining pads
+Small,M4 heat-set inserts (optional),50,M4 x 6 mm brass,Stronger than tapping printed holes
+Fasteners,M2 x 10 socket,4,,
+Fasteners,M2.5 x 10 socket,14,,
+Fasteners,M2.5 x 16 socket,8,,
+Fasteners,M2.5 hex nut,22,,
+Fasteners,M3 x 6 socket,2,,
+Fasteners,M3 x 8 socket,12,,
+Fasteners,M3 x 12 socket,44,,Model has 46: 2 become M3x14
+Fasteners,M3 x 14 socket,2,,Antenna bridge (clamps the ground plate)
+Fasteners,M3 x 16 socket,4,,
+Fasteners,M3 x 30 socket,2,,
+Fasteners,M3 hex nut,12,,
+Fasteners,M3 grub screw,4,,Sprocket hubs (often included with the hubs)
+Fasteners,M4 x 10 socket,10,,Model has 2; +8 replace M4x14 at battery/pump/reservoir/strap
+Fasteners,M4 x 12 socket,28,,
+Fasteners,M4 x 14 socket,26,,Model has 34: 8 become M4x10
+Fasteners,M4 x 16 socket,20,,
+Fasteners,M4 x 16 countersunk,18,,
+Fasteners,M4 x 18 socket,18,,
+Fasteners,M4 x 20 socket,4,,
+Fasteners,M4 x 20 flat/countersunk,56,,48 flush + 8 slider
+Fasteners,M4 x 24 socket,4,,
+Fasteners,M4 x 30 socket,4,,
+Fasteners,M4 x 34 socket,4,,
+Fasteners,M4 x 38 socket,8,,
+Fasteners,M4 x 40 socket,4,,
+Fasteners,M4 x 42 socket,4,,
+Fasteners,M4 x 50 socket,8,,
+Fasteners,M4 x 54 socket,4,,
+Fasteners,M4 x 82 socket,8,,Or M4 threaded rod cut to length
+Fasteners,M4 hex nut,190,,Buy 200
+Filament,PETG,7 kg,Bambu PETG HF/Basic (or any PETG),Estimate ~6.6 kg before infill savings
+Filament,ASA,2 kg,,~1.8 kg
+Filament,TPU 95A,1 spool,,Only ~30 g needed

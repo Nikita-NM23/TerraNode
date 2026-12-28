@@ -1,5 +1,7 @@
 # TerraNode project summary (as of 13 Dec 2026)
 
+> **Update, 14 Dec 2026:** the bought metal tank chassis has been replaced by the fully 3D-printed body and tracks in [`cad/`](../cad). The drivetrain decision and the chassis questions below are out of date. The parts to buy for the printed body are in [`print-plates/buy_list.csv`](../print-plates/buy_list.csv).
+
 Competition prototype: an autonomous tracked rover that drives a route line drawn for each farm, stops at sample points, pushes a soil probe in, measures moisture, temperature, EC and pH, calculates the water deficit, injects the dose at root depth, re-measures, and logs everything with position.
 
 ## Decisions (Rev F baseline)

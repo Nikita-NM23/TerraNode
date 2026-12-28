@@ -1,0 +1,87 @@
+part,qty,material,print_dims_mm(LxWxH),approx_g_each,plates,holes_added_from_model_fasteners
+Floor_1_R,1,PETG,140x160x5,119.6,P11,
+Floor_1_L,1,PETG,140x160x5,119.6,P12,
+Floor_2_R,1,PETG,140x208x5,138.0,P07,
+Floor_2_L,1,PETG,140x208x5,138.0,P08,
+Floor_3_R,1,PETG,140x112x5,83.6,P20,
+Floor_3_L,1,PETG,140x112x5,83.6,P20,
+Floor_splice,9,PETG,18x42x4,3.1,P08 P10 P12 P13,
+Probe_collar,1,PETG,108x108x6,33.5,P21,yes
+Side_rail_1,2,PETG,117x24x20,57.7,P09,
+Side_rail_2,2,PETG,20x200x24,101.8,P08 P09,
+Side_rail_3,2,PETG,158x20x24,80.1,P09,
+Tower_crossmember_13,1,PETG,240x32x14,100.0,P05,
+Tower_crossmember_107,1,PETG,240x32x14,98.8,P06,yes
+Track_hanger,8,PETG,42x47x20,13.5,P08 P10 P11,yes
+Tread_link,144,PETG,60x24x10,4.3,P01 P02 P03 P04,
+Frame_0_in_R,1,PETG,148x108x7,108.6,P16,
+Track_frame_splice,8,PETG,40x42x7,12.2,P12 P13,
+Frame_0_out_R,1,PETG,148x108x7,93.0,P16,
+Frame_1_in_R,1,PETG,168x108x7,126.9,P13,
+Frame_1_out_R,1,PETG,168x108x7,112.1,P13,
+Frame_2_in_R,1,PETG,148x108x7,109.4,P17,yes
+Frame_2_out_R,1,PETG,148x108x7,99.9,P17,yes
+Upper_track_spacer,8,PETG,9x9x62,3.2,P08 P09,
+Idler_bearing_slider,4,PETG,32x50x8,10.2,P07 P09 P11,yes
+Idler_adjuster_stop,4,PETG,12x22x8,1.9,P07,yes
+Motor_face_bracket,2,PETG,34x84x16,11.6,P07 P09,
+Frame_0_in_L,1,PETG,148x108x7,108.6,P18,
+Frame_0_out_L,1,PETG,148x108x7,93.0,P18,
+Frame_1_in_L,1,PETG,168x108x7,126.9,P14,
+Frame_1_out_L,1,PETG,168x108x7,112.1,P14,
+Frame_2_in_L,1,PETG,148x108x7,109.4,P19,yes
+Frame_2_out_L,1,PETG,148x108x7,99.9,P19,yes
+Pocket_sprocket_20,4,PETG,105x105x8,66.8,P11 P12,
+Road_roller,10,PETG,48x48x34,53.1,P09 P10,
+Roller_spacer,20,PETG,12x12x14,0.9,P05 P06 P08 P12 P13,
+Shell_1_R,1,ASA,160x181x140,163.5,P24,yes
+Roof_1_R,1,ASA,133x153x4,73.3,P28,
+Shell_1_L,1,ASA,160x181x140,164.4,P25,yes
+Roof_1_L,1,ASA,153x133x4,73.3,P29,
+Shell_2_R,1,ASA,208x181x20,125.3,P22,
+Roof_2_R,1,ASA,208x133x4,77.0,P26,
+Shell_2_L,1,ASA,208x181x20,125.3,P23,
+Roof_2_L,1,ASA,208x133x4,74.1,P27,
+Shell_3_R,1,ASA,112x181x140,137.9,P26,yes
+Roof_3_R,1,ASA,105x133x4,50.0,P28,
+Shell_3_L,1,ASA,112x181x140,137.9,P27,yes
+Roof_3_L,1,ASA,105x133x4,50.0,P29,
+Side_pod,4,ASA,76x46x26,23.6,P23 P24,yes
+Side_pod_lid,4,ASA,76x46x3,9.4,P24,
+Carry_grip,2,ASA,80x30x28,34.6,P22 P23,
+Nose_skid,2,ASA,173x24x16,18.8,P22,
+Nose_sensor_shelf,2,ASA,50x12x5,2.6,P22,yes
+Tower_lower_post,3,PETG,12x175x12,26.8,P08 P10,yes
+Tower_switch_post,1,PETG,12x175x12,26.7,P10,yes
+Tower_upper_flange,1,PETG,108x108x6,33.4,P21,yes
+Tower_upper_shell,1,ASA,104x104x136,215.2,P28,yes
+Tower_cap_and_clevis,1,ASA,104x104x39,71.7,P29,
+Lower_rod_guide,1,PETG,106x44x11,38.2,P07,
+Lower_switch_tab,1,PETG,23x22x6,3.1,P12,
+Upper_switch_tab,1,PETG,23x22x6,3.1,P13,
+Guided_carriage,1,PETG,74x36x26,29.9,P09,
+SEN0604_sleeve_clamp,1,PETG,49x51x42,36.0,P09,
+Wet_bay_tray,1,PETG,99x188x11,73.7,P05,yes
+Tank_restraint_strap,2,TPU,84x134x10,7.2,P30,yes
+Battery_bay_tray,1,PETG,99x188x11,73.5,P06,yes
+Battery_retaining_strap,2,TPU,72x52x12,4.2,P30,
+Power_deck_pillar,4,PETG,10x10x79,5.3,P07 P08,yes
+Power_distribution_deck,1,PETG,88x186x4,70.0,P08,
+E_stop_collar,1,ASA,36x36x2,1.1,P23,
+Dry_service_deck,1,PETG,188x100x4,80.7,P07,
+Deck_standoff_16,4,PETG,9x9x16,0.8,P09,
+GNSS_mount_pad,1,PETG,26x31x6,5.2,P11,
+Comparator_mount_pad,1,PETG,13x27x1,0.4,P12,
+Solar_edge_clip,8,ASA,15x12x5,0.6,P22 P23,
+Antenna_bridge,1,ASA,32x132x6,23.0,P22,
+Weather_bracket,1,ASA,26x12x9,1.2,P22,yes
+Belly_splice,9,PETG,38x14x7,3.8,P05 P06 P09 P13,
+Motor_saddle_cap,2,PETG,54x23x18,6.4,P11,
+Lower_hull_Rear_L,1,PETG,148x160x120,284.6,P09,
+Lower_hull_Rear_R,1,PETG,148x160x120,284.6,P10,
+Lower_hull_Mid_L,1,PETG,148x208x120,267.9,P05,
+Lower_hull_Mid_R,1,PETG,148x208x120,267.9,P06,
+Lower_hull_Front_L,1,PETG,148x112x120,183.8,P15,
+Lower_hull_Front_R,1,PETG,148x112x120,183.8,P15,
+Motor_liner_upper,2,TPU,39x19x18,1.1,P30,
+Motor_liner_lower,2,TPU,39x19x18,1.1,P30,

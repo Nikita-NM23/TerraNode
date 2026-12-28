@@ -1,4 +1,6 @@
-# TerraNode Rev F software
+# TerraNode Rev F
+
+Software, CAD, print files and hardware notes for the TerraNode soil-care rover.
 
 ## Live preview (no rover needed)
 
@@ -10,10 +12,19 @@
 
 To refresh the preview after changing the app: `python3 tools/build_preview.py pi/static docs/index.html`, then commit `docs/index.html`.
 
+## The rover
+
+<img src="cad/renders/iso.png" width="520" alt="TerraNode v3 CAD model">
+
+## What is in this repo
+
 | Folder | Runs on | What it does |
 |---|---|---|
 | `pico/main.py` | Raspberry Pi Pico H (MicroPython) | Drives tracks, probe and pump; counts wheel encoders; enforces every safety rule itself (300 ms heartbeat, limit switches, stall stop, obstacle stop, timeouts, low battery). |
 | `pi/` | Raspberry Pi 5 | Web app, autonomous route following, sampling cycle, RTK GPS + NTRIP corrections, compass, soil probe, weather, data log. |
+| `cad/` | — | The v3 CAD model (STEP), its change notes and renders. See [`cad/README.md`](cad/README.md). |
+| `print-plates/` | Bambu Lab P1S / P2S | 30 print plates, single-part STLs, the parts list and the list of parts to buy. See [`print-plates/README.md`](print-plates/README.md). |
+| `docs/` | — | [Hardware handoff](docs/HARDWARE.md) (wiring, pins, fuses, BOM), [project summary](docs/PROJECT_SUMMARY.md) and the live preview. |
 | `examples/` | — | Example farm files to try the Import button (GeoJSON and KML). |
 
 ## Try it without hardware
